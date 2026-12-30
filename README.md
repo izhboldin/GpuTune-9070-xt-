@@ -1,42 +1,56 @@
-# GpuTune для RX 9070 XT
+<img src="icon.svg" width="96" alt="GpuTune">
 
-Маленькая утилита для Windows, которая возвращает настройки видеокарты, если AMD Adrenalin их сбросил:
+# GpuTune for RX 9070 XT
 
-- лимит мощности;
-- смещение напряжения (андервольт);
-- кривую вентиляторов;
-- нулевые обороты (Zero RPM).
+**English** | [Русский](README.ru.md)
 
-Настройки задаются через ADLX, официальный интерфейс AMD из драйвера. Права администратора не нужны.
+A small Windows utility that restores your graphics card settings when AMD Adrenalin resets them:
 
-> **Важно.** Значения в `profile.ini` подобраны для одной конкретной карты. Даже на такой же RX 9070 XT −80 мВ могут вызывать вылеты игр и сбои драйвера. Начни с −30…−50 мВ и проверь стабильность в играх. Всё делаешь на свой риск.
+- power limit;
+- voltage offset (undervolt);
+- fan curve;
+- Zero RPM mode.
 
-## Что нужно
+Settings are applied through ADLX, AMD's official interface included with the driver. Administrator rights are not required.
 
-- Windows 10 или 11 (64-бит)
-- Radeon RX 9070 XT (другие карты утилита не трогает)
-- Установленный драйвер AMD с ADLX версии 1.x (проверено на 1.5)
+> **Important.** The values in `profile.ini` were tuned for one specific card. Even on another RX 9070 XT, −80 mV may cause game crashes and driver failures. Start with −30 to −50 mV and check stability in games. Use at your own risk.
 
-## Установка
+## Requirements
 
-1. На странице репозитория нажми **Code → Download ZIP**.
-2. Распакуй архив в постоянную папку, например `C:\GpuTune`. Не запускай exe прямо из архива и не переноси папку после настройки автозагрузки.
-3. Настрой `profile.ini` под себя (см. ниже).
-4. Запусти `GpuTune.exe` и нажми **Да**, чтобы применить профиль.
+- Windows 10 or 11 (64-bit)
+- Radeon RX 9070 XT (the utility does not touch other cards)
+- AMD driver with ADLX version 1.x (tested with 1.5)
 
-Программа не подписана, поэтому Windows может показать предупреждение SmartScreen. Если не доверяешь готовому exe, собери его сам из `GpuTune.cs` (см. «Сборка»).
+## Installation
 
-## Как изменить настройки
+1. On the repository page, click **Code → Download ZIP**.
+2. Extract the archive to a permanent folder, for example `C:\GpuTune`. Do not run the exe from inside the archive, and do not move the folder after setting up autostart.
+3. Adjust `profile.ini` to your needs (see below).
+4. Run `GpuTune.exe` and click **Yes** to apply the profile.
 
-### Способ 1: через Adrenalin (проще)
+The program is not signed, so Windows may show a SmartScreen warning. If you do not trust the prebuilt exe, build it yourself from `GpuTune.cs` (see [Building](#building)).
 
-1. Выставь нужные настройки в AMD Adrenalin и примени их.
-2. Запусти `GpuTune.exe`.
-3. Нажми **Нет**: утилита запомнит текущие настройки как новый профиль.
+The program window and log are currently in Russian. The buttons do the following:
 
-### Способ 2: вручную в `profile.ini`
+| Button | Action |
+|---|---|
+| **Yes** | Apply the saved profile |
+| **No** | Save the current card settings as the new profile |
+| **Cancel** | Change nothing |
 
-Открой файл в Блокноте:
+If `profile.ini` is missing, the window only offers to save the current settings: **Yes** saves them, **No** closes the window.
+
+## Changing the settings
+
+### Option 1: through Adrenalin (easier)
+
+1. Set the values you want in AMD Adrenalin and apply them.
+2. Run `GpuTune.exe`.
+3. Click **No**: the utility saves the current settings as the new profile.
+
+### Option 2: edit `profile.ini`
+
+Open the file in Notepad:
 
 ```ini
 power=-15
@@ -45,50 +59,50 @@ zerorpm=0
 fan=30:30, 50:45, 60:60, 65:75, 80:100
 ```
 
-| Параметр | Что значит | Допустимо на RX 9070 XT* |
+| Parameter | Meaning | Allowed on RX 9070 XT* |
 |---|---|---|
-| `power` | Лимит мощности, % | от −30 до 10 |
-| `voltage` | Смещение напряжения, мВ | от −200 до 0 |
-| `zerorpm` | Остановка вентиляторов без нагрузки: `1` включена, `0` выключена | `0` или `1` |
-| `fan` | Кривая вентиляторов, точки `температура:скорость` (°C:%) | 25–100 °C, 30–100 % |
+| `power` | Power limit, % | −30 to 10 |
+| `voltage` | Voltage offset, mV | −200 to 0 |
+| `zerorpm` | Stop the fans when idle: `1` on, `0` off | `0` or `1` |
+| `fan` | Fan curve, `temperature:speed` points (°C:%) | 25–100 °C, 30–100% |
 
-\* Пределы сообщает драйвер, у разных моделей карты они могут отличаться.
+\* The limits are reported by the driver and may differ between card models.
 
-- В кривой должно быть ровно 5 точек, температура и скорость идут по возрастанию.
-- Числа целые, со знаком минус, где он нужен.
-- Если значение выходит за пределы, утилита ничего не применит и запишет ошибку в `GpuTune.log`.
+- The curve must have exactly 5 points, with temperature and speed in ascending order.
+- Use whole numbers, with a minus sign where needed.
+- If a value is out of range, the utility applies nothing and writes an error to `GpuTune.log`.
 
-Сохрани файл, запусти `GpuTune.exe` и нажми **Да**.
+Save the file, run `GpuTune.exe` and click **Yes**.
 
-## Автозагрузка
+## Autostart
 
-1. Нажми правой кнопкой на `GpuTune.exe` → **Создать ярлык** (в Windows 11 сначала **Показать дополнительные параметры**).
-2. Открой **Свойства** ярлыка и в поле **Объект** допиши в конце через пробел слово `startup`. Должно получиться так:
+1. Right-click `GpuTune.exe` → **Create shortcut** (on Windows 11, click **Show more options** first).
+2. Open the shortcut's **Properties** and add a space and the word `startup` at the end of the **Target** field. It should look like this:
 
    ```
    C:\GpuTune\GpuTune.exe startup
    ```
 
-   Если в пути есть пробелы, путь должен быть в кавычках: `"C:\Мои программы\GpuTune.exe" startup`.
-3. Нажми **Win + R**, введи `shell:startup` и нажми Enter.
-4. Перенеси ярлык в открывшуюся папку.
+   If the path contains spaces, it must be in quotes: `"C:\My Programs\GpuTune.exe" startup`.
+3. Press **Win + R**, type `shell:startup` and press Enter.
+4. Move the shortcut to the folder that opens.
 
-Переноси именно ярлык, а не сам exe. Без слова `startup` при каждом входе будет открываться окно с вопросом.
+Move the shortcut, not the exe itself. Without the word `startup`, a dialog will open every time you sign in.
 
-После входа в Windows утилита около 4 минут проверяет настройки (4 раза), при необходимости возвращает их и закрывается. Если настройки слетят позже, запусти `GpuTune.exe` и нажми **Да**.
+After you sign in to Windows, the utility checks the settings 4 times over about 4 minutes, restores them if needed, and exits. If the settings are reset later, run `GpuTune.exe` and click **Yes**.
 
-**Как отключить:** Диспетчер задач → **Автозагрузка приложений** → GpuTune → **Отключить**, или удали ярлык из папки `shell:startup`.
+**To disable it:** Task Manager → **Startup apps** → GpuTune → **Disable**, or delete the shortcut from the `shell:startup` folder.
 
-## Если что-то не работает
+## Troubleshooting
 
-Открой `GpuTune.log` рядом с exe: там видно, когда и какие настройки слетели и какие были ошибки.
+Open `GpuTune.log` next to the exe: it shows when settings were reset, which ones, and any errors.
 
-Если настройки слетают часто, причиной могут быть сбои драйвера из-за слишком сильного андервольта. Утилита вернёт настройки, но нестабильность не исправит: попробуй напряжение ближе к нулю, например −50 вместо −80.
+If the settings are reset often, the cause may be driver crashes from too aggressive an undervolt. The utility restores the settings but does not fix instability: try a voltage closer to zero, for example −50 instead of −80.
 
-## Сборка
+## Building
 
-Нужен только компилятор, встроенный в Windows. Открой командную строку в папке с `GpuTune.cs`:
+You only need the compiler built into Windows. Open Command Prompt in the folder with `GpuTune.cs` and `icon.ico`:
 
 ```bat
-C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /codepage:65001 /target:winexe /platform:x64 /optimize+ /r:System.Windows.Forms.dll /out:GpuTune.exe GpuTune.cs
+C:\Windows\Microsoft.NET\Framework64\v4.0.30319\csc.exe /codepage:65001 /target:winexe /platform:x64 /optimize+ /win32icon:icon.ico /r:System.Windows.Forms.dll /out:GpuTune.exe GpuTune.cs
 ```
